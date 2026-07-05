@@ -1,0 +1,1 @@
+export default function e(){let e=document.getElementById("progress");return{onProgress:({current:o,total:l})=>{if(l){let t=Math.round(o/l*100);e.style.width=`${t}%`;}else console.log("Loading...",o,"bytes");},onSuccess:async()=>{console.log("Sucesfully loaded WASM");},onFailure:e=>{console.error(e),alert("Failed to load WASM!");}};}
