@@ -83,7 +83,7 @@ impl State {
                 "Unknown file extension",
                 format!(
                     "Unrecognised file extension with {:?}",
-                    info.path.file_name()
+                    info.path.file_name().unwrap_or_default()
                 ),
             ),
         }

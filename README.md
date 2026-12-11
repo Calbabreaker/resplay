@@ -8,6 +8,7 @@ Cool NES emulator with some debugging tools.
 
 ```sh
 cargo run -r
+cd resplay-gui && trunk serve --open # Or with wasm
 ```
 
 The default controls are IKJL for the D-PAD, C for `A`, X for `B`, D for `START`, and S for `SELECT`.

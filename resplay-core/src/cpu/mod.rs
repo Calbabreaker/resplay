@@ -563,13 +563,21 @@ impl Cpu {
         self.bus.write(address, self.a & self.x);
     }
 
-    fn sha(&mut self, mode: AddrMode) {}
+    fn sha(&mut self, mode: AddrMode) {
+        log::warn!("SHA {mode:?} not yet implemented");
+    }
 
-    fn shs(&mut self, mode: AddrMode) {}
+    fn shs(&mut self, mode: AddrMode) {
+        log::warn!("SHS {mode:?} not yet implemented");
+    }
 
-    fn shx(&mut self, mode: AddrMode) {}
+    fn shx(&mut self, mode: AddrMode) {
+        log::warn!("SHX {mode:?} not yet implemented");
+    }
 
-    fn shy(&mut self, mode: AddrMode) {}
+    fn shy(&mut self, mode: AddrMode) {
+        log::warn!("SHY {mode:?} not yet implemented");
+    }
 
     fn tax(&mut self) {
         self.x = self.transfer(self.a);

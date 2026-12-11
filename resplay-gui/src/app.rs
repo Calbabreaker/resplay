@@ -9,7 +9,7 @@ use crate::{
 };
 
 thread_local! {
-    pub static FILE_LOAD_CHANNEL: (Sender<FileLoadInfo<std::io::Error>>, Receiver<FileLoadInfo<std::io::Error>>)
+    pub static FILE_LOAD_CHANNEL: (Sender<FileLoadInfo<String>>, Receiver<FileLoadInfo<String>>)
         = std::sync::mpsc::channel();
 }
 
@@ -150,8 +150,17 @@ impl App {
         self.preferences.key_bindings.check_key_down(i);
 
         while let Some(file) = i.raw.dropped_files.pop() {
-            self.state
-                .load_file(FileLoadInfo::new(file.path().to_path_buf(), file.bytes()));
+            {
+                let sender = FILE_LOAD_CHANNEL.with(|channel| channel.0.clone());
+                run_future(async move {
+                    #[cfg(not(target_arch = "wasm32"))]
+                    let info = FileLoadInfo::new(file.path().to_path_buf(), file.bytes());
+                    #[cfg(target_arch = "wasm32")]
+                    let info =
+                        FileLoadInfo::new(file.path().to_path_buf(), file.bytes_async().await);
+                    sender.send(info).unwrap();
+                });
+            }
         }
 
         // Only create the audio stream after an interaction to make sure it plays
@@ -217,9 +226,12 @@ fn show_load_file_dialog(type_name: &'static str, extension: &'static str) {
             .await
         {
             #[cfg(not(target_arch = "wasm32"))]
-            let info = FileLoadInfo::new(file.path().to_path_buf(), std::fs::read(file.path()));
+            let info = FileLoadInfo::new(
+                file.path().to_path_buf(),
+                std::fs::read(file.path()).map_err(|e| e.to_string()),
+            );
             #[cfg(target_arch = "wasm32")]
-            let info = FileLoadInfo::new(std::path::PathBuf::new(), file.read().await);
+            let info = FileLoadInfo::new(file.file_name().into(), Ok(file.read().await));
             sender.send(info).unwrap();
         }
     })

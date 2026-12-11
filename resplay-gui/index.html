@@ -8,31 +8,45 @@
                 margin: 0;
                 padding: 0;
                 background-color: black;
+                color: white;
             }
 
             canvas {
                 width: 100vw;
                 height: 100vh;
+                display: none;
+            }
+
+            #loading {
+                width: 100vw;
+                height: 100vh;
+                font-size: 4rem;
+                display: grid;
+                place-items: center;
             }
         </style>
     </head>
     <body>
-        <p id="loading">Loading...</p>
+        <div id="loading">Loading :3</div>
         <canvas id="canvas"></canvas>
         <script type="module">
             addEventListener("TrunkApplicationStarted", async (event) => {
                 const romPath = new URLSearchParams(location.search).get("rom");
                 if (romPath) {
-                    if (romPath) {
+                    try {
                         const response = await fetch(romPath);
                         if (response.ok) {
                             const bytes = await response.arrayBuffer();
                             window.wasmBindings.load_nes_rom(new Uint8Array(bytes));
                         } else {
-                            alert(`Could not fetch rom: ${await response.text()}`);
+                            throw await response.text();
                         }
+                    } catch (err) {
+                        console.error(err);
+                        alert(`Could not fetch rom: ${err}`);
                     }
                 }
+                document.getElementById("canvas").style.display = "block";
                 document.getElementById("loading").remove();
             });
         </script>

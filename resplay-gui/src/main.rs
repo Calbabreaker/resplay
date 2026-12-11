@@ -23,9 +23,9 @@ fn main() -> eframe::Result {
 
     FILE_LOAD_CHANNEL.with(|(sender, _)| {
         if let Some(rom_path) = std::env::args().nth(1) {
-            let bytes = std::fs::read(&rom_path);
+            let bytes = std::fs::read(&rom_path).unwrap();
             sender
-                .send(FileLoadInfo::new(rom_path.into(), bytes))
+                .send(FileLoadInfo::new(rom_path.into(), Ok(bytes)))
                 .unwrap();
         }
     });
@@ -69,9 +69,9 @@ fn main() {
 
 #[cfg(target_arch = "wasm32")]
 #[wasm_bindgen::prelude::wasm_bindgen]
-pub fn load_nes_rom(bytes: Box<[u8]>) {
+pub fn load_nes_rom(bytes: Vec<u8>) {
     FILE_LOAD_CHANNEL.with(|(sender, _)| {
-        let source = FileSource::Bytes(bytes);
-        sender.send(FileLoadInfo::new("nes", source)).unwrap();
+        let info = FileLoadInfo::new(std::path::PathBuf::from("temp.nes"), Ok(bytes));
+        sender.send(info).unwrap();
     });
 }
